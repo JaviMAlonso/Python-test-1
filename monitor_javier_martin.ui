@@ -1,0 +1,95 @@
+import sys
+from PyQt6 import QtWidgets, QtCore
+from monitor_javier_martin import Ui_Form
+import matplotlib.ticker as ticker
+
+class MiFormulario(QtWidgets.QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.ui = Ui_Form()
+        self.ui.setupUi(self)
+
+        self.ui.grafico.setVisible(False)
+        # se vincula el boton de simular con la funcion para generar el grafico
+        self.ui.btnSimular_Javier_Martin.clicked.connect(self.spawnFuncion)
+
+    def spawnFuncion(self):
+        import numpy as np  # importacion para controlar los numeros que aparecen en el eje
+        try:
+            # tres variables que pillan los valores de los 3 spin box
+            a,b,c = float(self.ui.doubleSpin_A_Javier_Martin.value()),float(self.ui.doubleSpin_B_Javier_Martin.value()),float(self.ui.doubleSpin_C_Javier_Martin.value())
+            x = np.linspace(-100, 100, 1000)  # mete espacios entre los numeros del eje X
+            yF = a*x**2+b*x+c  # la funcion que va a generar la linea del grafico
+
+            # control del color de la linea en base al color elegido en el comboBox
+            if self.ui.comboBox.currentText() =="Rojo":
+                cl = 'red'
+            elif self.ui.comboBox.currentText() =="Verde":
+                cl = 'green'
+            else:
+                cl='blue'
+
+            self.ui.doubleSpin_A_Javier_Martin.setStyleSheet(f"color: {cl}")
+            self.ui.doubleSpin_B_Javier_Martin.setStyleSheet(f"color: {cl}")
+            self.ui.doubleSpin_C_Javier_Martin.setStyleSheet(f"color: {cl}")
+            #variable que comprueba si el grid esta marcado
+            Agrid = self.ui.isGrid.isChecked()
+            # se vacia el grafico para evitar acumulaciones
+            self.ui.grafico.canvas.ax.clear()
+            #dibuja el grafico
+            self.ui.grafico.setVisible(True)
+            #escribe el titulo del grafico
+            self.ui.grafico.canvas.ax.set_title("Proyección de Costes Energéticos - Torrijos")
+
+            #establece los limites del grafico en base a los valores que genere la funcion de y
+            ymin, ymax = min(yF), max(yF)
+            if ymin == ymax:
+                ymin -= 1
+                ymax += 1
+            self.ui.grafico.canvas.ax.axis([-120, 120, ymin+20, ymax+20])
+
+            # escribe los nombres de los ejes
+            self.ui.grafico.canvas.ax.set_xlabel("Horas de produccion")#nombre eje x
+            self.ui.grafico.canvas.ax.set_ylabel("Euros (€)")#nombre eje y
+
+            ### Metodo de chatgpt para controlar los numeros del eje, que solo salgan 5, que solo salgan numeros multiplos de 5, etc
+            #Eje X
+            x_max = 100
+            num_ticks_each_side = 5
+            xticks_pos = np.linspace(0, x_max, num_ticks_each_side + 1)[1:]
+            xticks = np.concatenate((-xticks_pos[::-1], [0], xticks_pos))
+            self.ui.grafico.canvas.ax.set_xticks(xticks)
+            #Eje Y
+            ymin, ymax = min(yF), max(yF)
+            num_ticks = 5
+            if ymin >= 0:
+                step = np.ceil(ymax / num_ticks / 5000) * 5000
+                yticks = np.arange(0, step*num_ticks + 1, step)
+            elif ymax <= 0:
+                step = np.ceil(abs(ymin) / num_ticks / 5000) * 5000
+                yticks = -np.arange(0, step*num_ticks + 1, step)[::-1]
+            else:
+                max_tick = max(abs(ymin), abs(ymax))
+                step = np.ceil(max_tick / num_ticks / 5000) * 5000
+                yticks = np.arange(-step*num_ticks, step*num_ticks+1, step)
+            self.ui.grafico.canvas.ax.set_yticks(yticks)
+            ###
+
+            #establece el estilo del grid como lineas discontinuas
+            self.ui.grafico.canvas.ax.grid(linestyle='--')
+            #establece visible o no el grid segun el checkbox
+            self.ui.grafico.canvas.ax.grid(Agrid)
+            #genera el grafico de tipo 'plot' con el color elegido en el combobox
+            self.ui.grafico.canvas.ax.plot(x, yF, color=cl, linewidth=1)
+            #dibuja el grafico
+            self.ui.grafico.canvas.draw()
+        except ValueError:      # error por si sale algun numero negativo al realizar la raiz cuadrada
+            QtWidgets.QMessageBox.warning(self, "Error", "Algún valor es erróneo.")
+        except ZeroDivisionError:       # error que puede dar en el metodo de control del eje Y
+            QtWidgets.QMessageBox.warning(self, "Error", "Algún valor es erróneo.")
+
+if __name__ == "__main__":
+    app = QtWidgets.QApplication(sys.argv)
+    myapp = MiFormulario()
+    myapp.show()
+    sys.exit(app.exec())

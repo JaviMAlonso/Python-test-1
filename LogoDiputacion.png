@@ -1,0 +1,62 @@
+from PyQt6 import QtWidgets
+from matplotlib.figure import Figure
+# Usamos el backend unificado para Qt moderno
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.backends.backend_qtagg import NavigationToolbar2QT as NavigationToolbar
+
+class MplCanvas11(FigureCanvas):
+    def __init__(self):
+        # facecolor "0.94" es un gris claro muy común en interfaces
+        self.fig = Figure(facecolor="0.94")
+        self.ax = self.fig.add_subplot(111)
+        super().__init__(self.fig)
+
+class MplCanvas22(FigureCanvas):
+    def __init__(self):
+        self.fig = Figure(facecolor="0.94")
+        # Cuadrícula de 2x2
+        self.ax1 = self.fig.add_subplot(221)
+        self.ax2 = self.fig.add_subplot(222)
+        self.ax3 = self.fig.add_subplot(223)
+        self.ax4 = self.fig.add_subplot(224)
+        super().__init__(self.fig)
+
+# --- Widgets con barra de herramientas ---
+
+class MatplotlibWidget11(QtWidgets.QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.canvas = MplCanvas11()
+        self.vbl = QtWidgets.QVBoxLayout()
+        self.vbl.addWidget(self.canvas)
+        self.toolbar = NavigationToolbar(self.canvas, self)
+        self.vbl.addWidget(self.toolbar)
+        self.setLayout(self.vbl)
+
+class MatplotlibWidget22(QtWidgets.QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.canvas = MplCanvas22()
+        self.vbl = QtWidgets.QVBoxLayout()
+        self.vbl.addWidget(self.canvas)
+        self.toolbar = NavigationToolbar(self.canvas, self)
+        self.vbl.addWidget(self.toolbar)
+        self.setLayout(self.vbl)
+
+# --- Widgets SIN barra de herramientas ---
+
+class MatplotlibWidget11_sin(QtWidgets.QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.canvas = MplCanvas11()
+        self.vbl = QtWidgets.QVBoxLayout()
+        self.vbl.addWidget(self.canvas)
+        self.setLayout(self.vbl)
+
+class MatplotlibWidget22_sin(QtWidgets.QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.canvas = MplCanvas22()
+        self.vbl = QtWidgets.QVBoxLayout()
+        self.vbl.addWidget(self.canvas)
+        self.setLayout(self.vbl)
